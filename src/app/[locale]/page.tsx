@@ -1,100 +1,103 @@
-import { useTranslations } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import {
+  ArtistFeature,
+  ArtworkGrid,
+  CategoryStrip,
+  CollectionGrid,
+  Hero,
+  Newsletter,
+  TrustBand,
+} from "@/components/home/sections";
+import { getArtworks, getCategories, getSections } from "@/lib/content";
+import { DEFAULT_HOME_SECTIONS } from "@/lib/default-sections";
+import type { Locale } from "@/lib/content";
+
+// Revalidate hourly; publishing from the admin panel also revalidates.
+export const revalidate = 3600;
 
 export default async function HomePage({
   params,
 }: {
   params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params;
-  setRequestLocale(locale);
-  return <Home />;
-}
+  const { locale: raw } = await params;
+  setRequestLocale(raw);
+  const locale = raw as Locale;
 
-function Home() {
-  const t = useTranslations("home");
-  const s = useTranslations("setup");
+  const [dbSections, categories, artworks] = await Promise.all([
+    getSections("home"),
+    getCategories(8),
+    getArtworks({ limit: 8 }),
+  ]);
 
-  const stats = [
-    ["612", t("statWorks")],
-    ["40", t("statArtists")],
-    ["31", t("statCountries")],
-  ];
+  const sections = dbSections.length ? dbSections : DEFAULT_HOME_SECTIONS;
 
-  const todo = [
-    "npm install",
-    "Copy .env.local.example to .env.local and paste the Supabase anon key",
-    "Run db/01_schema.sql, db/02_rls.sql, db/03_seed.sql in the Supabase SQL editor",
-    "npm run dev",
-  ];
+  // Section numbers are assigned in reading order, skipping the ones
+  // that carry no heading of their own.
+  let counter = 1;
+  const nextIndex = () => String(counter++).padStart(2, "0");
 
   return (
     <>
       <SiteHeader />
 
-      <section className="wrap grid items-center gap-14 py-16 lg:grid-cols-2 lg:py-20">
-        <div>
-          <p className="eyebrow">{t("eyebrow")}</p>
-          <h1 className="mt-6 text-5xl lg:text-7xl">{t("headline")}</h1>
-          <p className="mt-6 max-w-[440px] text-base leading-relaxed text-muted">
-            {t("intro")}
-          </p>
-          <div className="mt-9 flex flex-wrap gap-4">
-            <span className="btn">{t("browse")}</span>
-            <span className="btn-ghost">{t("meetArtists")}</span>
-          </div>
-          <div className="mt-12 flex gap-12">
-            {stats.map(([value, label]) => (
-              <div key={label}>
-                <div className="font-display text-4xl text-gold-soft">
-                  {value}
-                </div>
-                <div className="label mt-1">{label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div>
-          {/* Placeholder until real artwork photography is loaded. */}
-          <div className="frame h-[420px] lg:h-[560px]">
-            <svg
-              className="h-full w-full"
-              viewBox="0 0 400 500"
-              preserveAspectRatio="xMidYMid slice"
-              aria-hidden
-            >
-              <rect width="400" height="500" fill="#2C2218" />
-              <circle cx="208" cy="166" r="60" fill="#E9C263" />
-              <path
-                d="M0 322 118 240 214 316 302 252 400 322 400 500 0 500Z"
-                fill="#1B1510"
+      {sections.map((section) => {
+        switch (section.section_type) {
+          case "hero":
+            return <Hero key={section.id} section={section} locale={locale} />;
+          case "category_strip":
+            return (
+              <CategoryStrip
+                key={section.id}
+                section={section}
+                locale={locale}
+                categories={categories}
               />
-              <path
-                d="M0 388 96 332 190 392 288 336 400 400 400 500 0 500Z"
-                fill="#0E0B08"
+            );
+          case "artwork_grid":
+            return (
+              <ArtworkGrid
+                key={section.id}
+                section={section}
+                locale={locale}
+                artworks={artworks}
+                index={nextIndex()}
               />
-            </svg>
-          </div>
-        </div>
-      </section>
+            );
+          case "artist_feature":
+            return (
+              <ArtistFeature
+                key={section.id}
+                section={section}
+                locale={locale}
+                index={nextIndex()}
+              />
+            );
+          case "collection_grid":
+            return (
+              <CollectionGrid
+                key={section.id}
+                section={section}
+                locale={locale}
+                index={nextIndex()}
+              />
+            );
+          case "trust_band":
+            return (
+              <TrustBand key={section.id} section={section} locale={locale} />
+            );
+          case "newsletter":
+            return (
+              <Newsletter key={section.id} section={section} locale={locale} />
+            );
+          default:
+            return null;
+        }
+      })}
 
-      <section className="wrap border-t border-line py-16">
-        <h2 className="text-3xl">{s("title")}</h2>
-        <p className="mt-4 max-w-[620px] text-sm leading-relaxed text-muted">
-          {s("body")}
-        </p>
-        <p className="label mt-10">{s("checklist")}</p>
-        <ol className="mt-4 flex max-w-[620px] flex-col gap-3 text-sm text-muted">
-          {todo.map((step, i) => (
-            <li key={step} className="flex gap-4 border-t border-line pt-3">
-              <span className="text-gold-soft">{i + 1}</span>
-              <span>{step}</span>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <SiteFooter locale={locale} />
     </>
   );
 }
