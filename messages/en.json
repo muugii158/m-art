@@ -1,0 +1,31 @@
+{
+  "brand": {
+    "name": "M·ART",
+    "tagline": "MONGOLIAN ART GALLERY"
+  },
+  "nav": {
+    "artworks": "Artworks",
+    "artists": "Artists",
+    "collections": "Collections",
+    "journal": "Journal",
+    "about": "About"
+  },
+  "topbar": {
+    "notice": "Worldwide shipping · Direct from the artist's studio"
+  },
+  "home": {
+    "eyebrow": "Autumn selection 2026",
+    "headline": "Art from the last great steppe.",
+    "intro": "Original paintings, sculpture and textile work by living Mongolian artists. Bought directly from the studio, shipped worldwide, with 90% of the price going to the artist.",
+    "browse": "Browse artworks",
+    "meetArtists": "Meet the artists",
+    "statWorks": "Original works",
+    "statArtists": "Artists",
+    "statCountries": "Countries shipped"
+  },
+  "setup": {
+    "title": "The foundation is in place.",
+    "body": "Language routing, the dark and light themes and the design system are wired up. Connect Supabase and the artworks, artists and admin panel come next.",
+    "checklist": "Setup checklist"
+  }
+}
