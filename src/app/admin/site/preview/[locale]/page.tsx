@@ -13,6 +13,7 @@ import {
   CollectionGrid,
   Hero,
   Newsletter,
+  TextBlock,
   TrustBand,
 } from "@/components/home/sections";
 import type { Locale, PageSection } from "@/lib/content";
@@ -111,6 +112,15 @@ export default async function SitePreview({
           case "newsletter":
             return (
               <Newsletter key={section.id} section={section} locale={locale} />
+            );
+          case "text_block":
+            return (
+              <TextBlock
+                key={section.id}
+                section={section}
+                locale={locale}
+                index={nextIndex()}
+              />
             );
           default:
             return null;

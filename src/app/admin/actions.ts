@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { requireAdmin } from "@/lib/admin";
+import { SECTION_TEMPLATES } from "@/lib/section-templates";
 
 /**
  * Everything the admin panel changes goes through here.
@@ -294,6 +295,55 @@ export async function moveSection(formData: FormData) {
     .from("page_sections")
     .update({ sort_order: a.sort_order })
     .eq("id", b.id);
+
+  revalidatePath("/admin/site");
+  refreshSite();
+}
+
+/**
+ * Add a block to the page. It starts hidden, so nothing appears on the
+ * live site until it has been filled in and made visible.
+ */
+export async function addSection(formData: FormData) {
+  const supabase = await client();
+  const type = String(formData.get("type"));
+  const template = SECTION_TEMPLATES.find((t) => t.type === type);
+  if (!template) return;
+
+  const { data: existing } = await supabase
+    .from("page_sections")
+    .select("section_key, sort_order")
+    .eq("page_slug", "home");
+
+  const keys = new Set((existing ?? []).map((s) => s.section_key));
+  let key = type;
+  let n = 2;
+  while (keys.has(key)) key = `${type}_${n++}`;
+
+  const lastOrder = Math.max(
+    0,
+    ...(existing ?? []).map((s) => s.sort_order ?? 0),
+  );
+
+  await supabase.from("page_sections").insert({
+    page_slug: "home",
+    section_key: key,
+    section_type: type,
+    sort_order: lastOrder + 10,
+    is_visible: false,
+    content: template.content,
+  });
+
+  revalidatePath("/admin/site");
+}
+
+/** Remove a block from the page for good. */
+export async function deleteSection(formData: FormData) {
+  const supabase = await client();
+  await supabase
+    .from("page_sections")
+    .delete()
+    .eq("id", String(formData.get("id")));
 
   revalidatePath("/admin/site");
   refreshSite();

@@ -8,6 +8,7 @@ import {
   CollectionGrid,
   Hero,
   Newsletter,
+  TextBlock,
   TrustBand,
 } from "@/components/home/sections";
 import { getArtworks, getCategories, getSections } from "@/lib/content";
@@ -91,6 +92,15 @@ export default async function HomePage({
           case "newsletter":
             return (
               <Newsletter key={section.id} section={section} locale={locale} />
+            );
+          case "text_block":
+            return (
+              <TextBlock
+                key={section.id}
+                section={section}
+                locale={locale}
+                index={nextIndex()}
+              />
             );
           default:
             return null;

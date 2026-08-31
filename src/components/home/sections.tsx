@@ -363,6 +363,50 @@ export function TrustBand({
 
 /* ------------------------------------------------------------------ */
 
+/** A free heading-and-paragraph block the admin can add anywhere. */
+export function TextBlock({
+  section,
+  locale,
+  index,
+}: {
+  section: PageSection;
+  locale: Locale;
+  index: string;
+}) {
+  const c = section.content;
+  const centred = c.align === "center";
+  const eyebrow = field(c, "eyebrow", locale);
+  const heading = field(c, "heading", locale);
+  const body = field(c, "body", locale);
+
+  return (
+    <section className={`wrap py-20 ${centred ? "text-center" : ""}`}>
+      {!centred && (
+        <div className="mb-6 flex items-center gap-4">
+          <span className="index">{index}</span>
+          <span className="h-px w-12 bg-line" />
+          {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+        </div>
+      )}
+      {centred && eyebrow && <p className="eyebrow">{eyebrow}</p>}
+      {heading && (
+        <h2 className={`text-4xl sm:text-5xl ${centred ? "mt-5" : ""}`}>
+          {heading}
+        </h2>
+      )}
+      {body && (
+        <p
+          className={`mt-6 max-w-[680px] text-[15.5px] leading-[1.8] text-muted ${
+            centred ? "mx-auto" : ""
+          }`}
+        >
+          {body}
+        </p>
+      )}
+    </section>
+  );
+}
+
 export function Newsletter({
   section,
   locale,

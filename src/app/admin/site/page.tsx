@@ -3,25 +3,21 @@ import { requireAdmin } from "@/lib/admin";
 import { createClient } from "@/lib/supabase/server";
 import { AdminShell } from "@/components/admin/shell";
 import {
+  addSection,
+  deleteSection,
   discardSectionDraft,
   moveSection,
   publishSite,
   saveSectionDraft,
   toggleSectionVisible,
 } from "../actions";
+import {
+  SECTION_LABELS,
+  SECTION_TEMPLATES,
+} from "@/lib/section-templates";
 import type { PageSection } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
-
-const SECTION_LABELS: Record<string, string> = {
-  hero: "Hero banner",
-  categories: "Category strip",
-  new_works: "New this week",
-  featured_artist: "Artist of the month",
-  collections: "Collections",
-  trust: "Why buy from us",
-  newsletter: "Newsletter",
-};
 
 const DEVICES = [
   { key: "desktop", label: "Desktop", width: "100%" },
@@ -254,10 +250,50 @@ export default async function SiteEditor({
                         )}
                       </button>
                     </form>
+
+                    <form action={deleteSection}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <button
+                        aria-label="Remove block"
+                        title="Remove this block from the page"
+                        className="text-dim hover:text-bad"
+                      >
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M6 6l12 12M18 6 6 18" /></svg>
+                      </button>
+                    </form>
                   </div>
                 );
               })}
             </div>
+
+            {/* Add a new block. It arrives hidden, so the live page is
+                never changed by accident. */}
+            <form
+              action={addSection}
+              className="mt-5 border border-dashed border-line p-4"
+            >
+              <div className="text-[10px] uppercase tracking-[0.2em] text-dim">
+                Add a block
+              </div>
+              <select
+                name="type"
+                defaultValue="text_block"
+                className="mt-3 h-[38px] w-full border border-line bg-surface px-2 text-[12.5px] text-ink outline-none focus:border-gold"
+              >
+                {SECTION_TEMPLATES.map((t) => (
+                  <option key={t.type} value={t.type}>
+                    {t.label}
+                  </option>
+                ))}
+              </select>
+              <button className="btn-ghost mt-3 !h-[38px] w-full !px-3 !text-[11px]">
+                Add
+              </button>
+              <p className="mt-2.5 text-[11px] leading-relaxed text-dim">
+                New blocks start hidden at the bottom. Fill them in, then
+                switch them on with the eye.
+              </p>
+            </form>
 
             {selected && (
               <form
@@ -290,7 +326,10 @@ export default async function SiteEditor({
                   const value = String(merged[target] ?? "");
 
                   return (
-                    <label key={base} className="mt-5 block">
+                    // The language is part of the key so the inputs are
+                    // rebuilt when EN/MN is switched. Without it React
+                    // reuses the same boxes and the old text stays.
+                    <label key={`${base}-${lang}`} className="mt-5 block">
                       <span className="mb-2 block text-[10px] uppercase tracking-[0.2em] text-dim">
                         {labelFor(base)}
                         {!group.plain && (
